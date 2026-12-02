@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><script>document.documentElement.classList.add("js")</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"><title>Purchase — Zynex</title><meta name="description" content="Buy Zynex."></head><body>
+<header class="top"><a class="brand" href="index.html"><span class="logo-slot"><img src="assets/logo.png" alt="Zynex logo"></span></span>Zynex</a><nav><a href="index.html">Showcase</a><a href="purchase.html" aria-current="page">Purchase</a><a class="btn ghost" data-link="discord" href="#">Join Discord</a></nav></header>
+<main class="wrap">
+<section style="padding-bottom:1rem">
+<h1 style="font-size:clamp(2rem,4.5vw,3rem)">Choose your plan</h1>
+<p class="lead"><!-- DESCRIPTION: what's included in every plan -->Write what every plan includes here.</p>
+</section>
+
+<section style="padding-top:1rem">
+<fieldset class="plans"><legend class="sr" style="position:absolute;left:-9999px">Plan</legend>
+<label class="opt"><input type="radio" name="plan" data-name="1 Day" data-price="4.50"><span class="card"><b>1 Day</b><span class="price">$4.50</span><small>24Hr License Key</small></span></label>
+<label class="opt"><input type="radio" name="plan" data-name="1 Week" data-price="15.00"><span class="card"><b>1 Week</b><span class="price">$15.00</span><small>1Week License Key</small></span></label>
+<label class="opt"><input type="radio" name="plan" data-name="1 Month" data-price="38.00" checked><span class="card"><b>1 Month</b><span class="price">$38.00</span><small>1Month License Key</small></span></label>
+<label class="opt"><input type="radio" name="plan" data-name="Lifetime" data-price="75.00"><span class="card"><b>Lifetime<span class="tag">Best value</span></b><span class="price">$75.00</span><small>Lifetime License Keye</small></span></label>
+</fieldset>
+</section>
+
+<section style="padding-top:1rem">
+<h2>Payment method</h2>
+<!-- Edit the data-info text with your real payment details; delete methods you don't accept -->
+<fieldset class="pays">
+<label class="opt"><input type="radio" name="pay" data-name="PayPal" data-info="DOWN ATM." checked><span class="card"><b>PayPal</b></span></label>
+<label class="opt"><input type="radio" name="pay" data-name="Gift card" data-info="Gift cards: tell us which type in your ticket and send the code there."><span class="card"><b>Gift cards</b></span></label>
+<label class="opt"><input type="radio" name="pay" data-name="Crypto" data-info="DOWN ATM."><span class="card"><b>Crypto</b></span></label>
+<label class="opt"><input type="radio" name="pay" data-name="Other" data-info="Other methods: ask in your ticket."><span class="card"><b>Other</b></span></label>
+</fieldset>
+</section>
+
+<section style="padding-top:1rem">
+<div class="order">
+<div><p>Your order</p><output id="sum"></output></div>
+<p id="payinfo" style="color:var(--text)"></p>
+<textarea id="msg" aria-label="Ticket message" readonly></textarea>
+<div class="row" style="margin:0"><button class="btn ghost" id="copy" type="button">Copy message</button><a class="btn" data-link="discord" href="#">Open a ticket in Discord</a></div>
+</div>
+<p class="notice" style="margin-top:1.5rem"><strong>All sales are final. No refunds.</strong></p>
+</section>
+
+<section>
+<h2>How it works</h2>
+<ol class="steps"><li>Pick a plan and payment method above, then pay.</li><li>Join the Discord and open a ticket. Paste the message you copied.</li><li>Send proof of payment. You'll receive your file in the ticket.</li></ol>
+</section>
+
+<section>
+<h2>Questions</h2>
+<details><summary>Question one?</summary><p>Answer here.</p></details>
+<details><summary>Question two?</summary><p>Answer here.</p></details>
+<details><summary>Question three?</summary><p>Answer here.</p></details>
+</section>
+</main>
+<footer><div class="wrap">❄ Merry Christmas from Zynex · © <span data-year></span> · <a data-link="discord" href="#">Discord</a></div></footer><script src="script.js"></script></body></html>
