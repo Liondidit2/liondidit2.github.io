@@ -1,6 +1,5 @@
 // ====== EDIT THESE ======
-// Spin wheel odds: higher number = more likely. They don't need to add up to 100.
-const CONFIG = { discord: "https://discord.gg/P4acFmENDA", odds: { day: 25, week: 10, off15: 30, respin: 35 } };
+const CONFIG = { discord: "https://discord.gg/P4acFmENDA" };
 // ========================
 document.querySelectorAll('[data-link="discord"]').forEach(a => { a.href = CONFIG.discord; a.target = "_blank"; a.rel = "noopener"; });
 document.querySelectorAll('[data-year]').forEach(e => e.textContent = new Date().getFullYear());
@@ -17,10 +16,9 @@ if (sum) {
   const upd = () => {
     const p = document.querySelector('input[name=plan]:checked'), m = document.querySelector('input[name=pay]:checked');
     if (!p || !m) return;
-    const pr = getPrize(), off = pr && pr.id === 'off15', base = +p.dataset.price, price = off ? Math.round(base * 85) / 100 : base;
-    sum.textContent = off ? `${p.dataset.name} — $${price.toFixed(2)} (15% off $${base.toFixed(2)})` : `${p.dataset.name} — $${base.toFixed(2)}`;
+    sum.textContent = `${p.dataset.name} — $${(+p.dataset.price).toFixed(2)}`;
     info.textContent = m.dataset.info;
-    msg.value = `Plan: ${p.dataset.name} ($${price.toFixed(2)}${off ? ', 15% spin-wheel discount' : ''})\nPayment method: ${m.dataset.name}\n` + (pr && !off ? `Spin-wheel prize: ${pr.label}\n` : '') + `I've paid — proof of payment attached.`;
+    msg.value = `Plan: ${p.dataset.name} ($${(+p.dataset.price).toFixed(2)})\nPayment method: ${m.dataset.name}\nI've paid — proof of payment attached.`;
   };
   document.querySelectorAll('input[name=plan],input[name=pay]').forEach(i => i.addEventListener('change', upd));
   upd();
@@ -31,13 +29,6 @@ if (sum) {
   };
 }
 
-// ===== Christmas: twinkling lights =====
-(() => {
-  const l = document.createElement('div'); l.className = 'lights'; l.setAttribute('aria-hidden', 'true');
-  const n = Math.max(10, Math.floor(innerWidth / 48));
-  for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.style.setProperty('--n', i); l.appendChild(d); }
-  document.body.appendChild(l);
-})();
 
 // ===== Christmas: falling snow (top to bottom) =====
 (() => {
@@ -66,10 +57,6 @@ if (sum) {
   tick();
 })();
 
-// ===== Prize storage (one prize per browser) =====
-function getPrize() { try { return JSON.parse(localStorage.getItem('zynex_prize')); } catch { return null; } }
-function setPrize(p) { try { localStorage.setItem('zynex_prize', JSON.stringify(p)); } catch {} }
-
 // ===== Christmas trees =====
 const gift = (s, c, d) => `<svg class="gift" style="animation-delay:${d}s" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="16" width="32" height="22" rx="2" fill="${c}"/><rect x="3" y="12" width="34" height="7" rx="2" fill="${c}" stroke="#0007"/><rect x="18" y="12" width="4" height="26" fill="#fff1d6"/><path d="M20 12C12 1 5 8 14 12M20 12C28 1 35 8 26 12" fill="none" stroke="#fff1d6" stroke-width="3" stroke-linecap="round"/></svg>`;
 const tree = s => {
@@ -81,86 +68,14 @@ const tree = s => {
   const f = document.createElement('div'); f.className = 'forest'; f.setAttribute('aria-hidden', 'true');
   f.innerHTML = [70, 100, 64, 120, 80, 110, 66, 96].map((s, i) => tree(s) + (i % 2 ? '' : gift(30 + (i * 5) % 12, ['#c1121f', '#ffc857', '#fff1e6'][i % 3], i * .45))).join('');
   const ft = document.querySelector('footer'); if (ft) ft.before(f);
-  const m = document.querySelector('.minis'); if (m) m.innerHTML = [56, 84, 64].map(tree).join('');
 })();
 
-// ===== Prize banner on the purchase page =====
-(() => {
-  const bar = document.getElementById('prizebar'), p = getPrize();
-  if (!bar || !p) return;
-  bar.hidden = false;
-  bar.textContent = p.id === 'off15' ? 'Spin-wheel prize: 15% off is applied to your order below.' : `You won a ${p.label} on the spin wheel. Open a ticket in Discord to claim it.`;
-})();
-
-// ===== Spin wheel =====
-(() => {
-  const wheel = document.getElementById('wheel'); if (!wheel) return;
-  const PRIZES = {
-    day:    { label: '1 Day Key',  lines: ['1 Day', 'Key'],  fill: '#c1121f', ink: '#fff' },
-    week:   { label: '1 Week Key', lines: ['1 Week', 'Key'], fill: '#f2b705', ink: '#1a0a0c' },
-    off15:  { label: '15% Off',    lines: ['15%', 'Off'],    fill: '#1a0a0c', ink: '#fff' },
-    respin: { label: 'Respin',     lines: ['Respin'],        fill: '#fff1e6', ink: '#1a0a0c' }
-  };
-  const SEG = ['day', 'respin', 'off15', 'week', 'day', 'respin', 'off15', 'week'];
-  const N = SEG.length, A = 360 / N, C = 160, R = 138;
-  const pt = (a, r) => { const t = a * Math.PI / 180; return [C + r * Math.sin(t), C - r * Math.cos(t)]; };
-  let svg = '<svg viewBox="0 0 320 320" role="img" aria-label="Prize wheel"><circle cx="160" cy="160" r="150" fill="#7a0f18"/>';
-  SEG.forEach((id, i) => {
-    const p = PRIZES[id], [x0, y0] = pt(i * A, R), [x1, y1] = pt((i + 1) * A, R);
-    svg += `<path d="M${C} ${C}L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="${p.fill}" stroke="#ffffff44"/>`;
-    svg += `<text transform="rotate(${i * A + A / 2} ${C} ${C})" fill="${p.ink}" font-family="Manrope,sans-serif" font-weight="800" font-size="15" text-anchor="middle">` +
-      p.lines.map((l, k) => `<tspan x="${C}" y="${(p.lines.length > 1 ? 52 : 62) + k * 17}">${l}</tspan>`).join('') + '</text>';
-  });
-  const cols = ['#ff3b4a', '#fff', '#ffc857'];
-  for (let k = 0; k < 16; k++) { const [x, y] = pt(k * 22.5, 148); svg += `<circle class="b" style="--n:${k}" cx="${x}" cy="${y}" r="4.5" fill="${cols[k % 3]}"/>`; }
-  svg += `<circle cx="160" cy="160" r="26" fill="#0a0405" stroke="#ffc857" stroke-width="3"/><text x="160" y="169" text-anchor="middle" font-size="24" font-weight="800" fill="#ffc857" font-family="Unbounded,sans-serif">Z</text></svg>`;
-  wheel.innerHTML = svg;
-
-  const btn = document.getElementById('spinBtn'), out = document.getElementById('result');
-  if (location.search.includes('reset')) { try { localStorage.removeItem('zynex_prize'); } catch {} }
-  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 0, busy = false;
-
-  const show = p => {
-    const off = p.id === 'off15';
-    out.innerHTML = `<div class="won"><b>${p.label}</b><p>${off ? 'Your 15% discount is applied automatically on the purchase page.' : 'Open a ticket in Discord and paste this message to claim it.'}</p>` +
-      (off ? '' : `<textarea readonly aria-label="Claim message">I won a ${p.label} on the Zynex Christmas spin wheel!</textarea>`) +
-      `<a class="btn" ${off ? 'href="purchase.html"' : `href="${CONFIG.discord}" target="_blank" rel="noopener"`}>${off ? 'Go to purchase' : 'Open a ticket in Discord'}</a></div>`;
-  };
-  const burst = () => {
-    const box = document.querySelector('.spinner'), colors = ['#e5252f', '#fff', '#ffc857'];
-    for (let k = 0; k < 40; k++) {
-      const e = document.createElement('i'); e.className = 'cf';
-      e.style.cssText = `--dx:${(Math.random() - .5) * 380}px;--dy:${-100 - Math.random() * 220}px;--r:${Math.random() * 720}deg;background:${colors[k % 3]};animation-delay:${Math.random() * .15}s`;
-      box.appendChild(e); setTimeout(() => e.remove(), 1900);
-    }
-  };
-  const pick = () => {
-    const o = CONFIG.odds; let r = Math.random() * Object.values(o).reduce((a, b) => a + b, 0);
-    for (const k in o) { if ((r -= o[k]) < 0) return k; }
-    return 'respin';
-  };
-  const finish = id => {
-    busy = false; burst();
-    if (id === 'respin') { out.innerHTML = '<div class="won"><b>Respin!</b><p>Lucky you. Spin again.</p></div>'; btn.disabled = false; btn.textContent = 'Spin again'; return; }
-    const p = { id, label: PRIZES[id].label }; setPrize(p); btn.textContent = 'Prize won'; show(p);
-  };
-  btn.onclick = () => {
-    if (busy) return; busy = true; btn.disabled = true; out.innerHTML = '';
-    const id = pick(), idx = SEG.map((s, i) => s === id ? i : -1).filter(i => i >= 0), i = idx[Math.floor(Math.random() * idx.length)];
-    const jitter = (Math.random() - .5) * (A - 12);
-    cur = Math.ceil(cur / 360) * 360 + 360 * 5 - (i * A + A / 2) + jitter;
-    wheel.style.transform = `rotate(${cur}deg)`;
-    setTimeout(() => finish(id), quick ? 100 : 5200);
-  };
-  const won = getPrize();
-  if (won) { btn.disabled = true; btn.textContent = 'Already spun'; show(won); }
-})();
 
 // ===== Christmas: hanging ornaments (scroll away with the header) =====
 (() => {
   const n = Math.min(9, Math.floor(innerWidth / 160)), cols = ['#e5252f', '#ffc857', '#fff1e6', '#ff3b4a'];
   for (let k = 0; k < n; k++) {
+    if (Math.abs((k + .5) * innerWidth / n - innerWidth / 2) < 150) continue;
     const o = document.createElement('div'); o.className = 'orn'; o.setAttribute('aria-hidden', 'true');
     o.style.cssText = `left:${(k + .5) * innerWidth / n + (Math.random() - .5) * 40}px;--len:${14 + Math.random() * 10}px;--c:${cols[k % 4]};animation-delay:${-Math.random() * 3.6}s;animation-duration:${3 + Math.random() * 2}s`;
     o.innerHTML = '<i></i><b></b>'; document.body.appendChild(o);
@@ -202,5 +117,40 @@ const tree = s => {
       el.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg');
     });
     el.addEventListener('pointerleave', () => { el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  });
+})();
+
+// ===== Christmas: hanging string lights (swags, drops, side strands) =====
+(() => {
+  const cols = ['#ff3b4a', '#fff1d6', '#ffc857'];
+  const swag = document.createElement('div'); swag.className = 'swag';
+  const drops = document.createElement('div'); drops.className = 'drops';
+  swag.setAttribute('aria-hidden', 'true'); drops.setAttribute('aria-hidden', 'true');
+  document.body.append(swag, drops);
+  const build = () => {
+    const w = innerWidth, seg = w / Math.max(2, Math.round(w / 190));
+    let svg = `<svg width="${w}" height="34" viewBox="0 0 ${w} 34">`, dots = '', k = 0;
+    for (let x0 = 0; x0 < w - 1; x0 += seg) {
+      const x1 = x0 + seg, xm = x0 + seg / 2;
+      svg += `<path d="M${x0} 0Q${xm} 40 ${x1} 0" fill="none" stroke="#4a1218" stroke-width="2"/>`;
+      for (let b = 1; b <= 6; b++) {
+        const t = b / 7, x = (1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 80 * t * (1 - t) + 5, c = cols[k % 3];
+        dots += `<g class="b" style="--n:${k++}"><circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.5" fill="${c}"/></g>`;
+      }
+    }
+    swag.innerHTML = svg + dots + '</svg>';
+    drops.innerHTML = ''; let j = 0;
+    for (let x = 22; x < w - 10; x += 38 + Math.random() * 18) {
+      if (Math.abs(x - w / 2) < 140) continue;
+      const t = (x % seg) / seg, d = document.createElement('div'); d.className = 'drop';
+      d.style.cssText = `left:${x}px;top:${80 * t * (1 - t) + 6}px;--len:${8 + Math.random() * 20}px;--c:${cols[j++ % 3]};--d:${-Math.random() * 2}s;animation-duration:${2 + Math.random() * 2}s;animation-delay:${-Math.random() * 3}s`;
+      d.innerHTML = '<i></i><b></b>'; drops.appendChild(d);
+    }
+  };
+  build(); let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(build, 150); });
+  if (innerWidth >= 1240) ['left', 'right'].forEach(side => {
+    const s = document.createElement('div'); s.className = 'side ' + side; s.setAttribute('aria-hidden', 'true');
+    for (let k = 0; k < 9; k++) { const i = document.createElement('i'); i.style.cssText = `--n:${k};--c:${cols[(k + (side === 'left' ? 0 : 1)) % 3]}`; s.appendChild(i); }
+    document.body.appendChild(s);
   });
 })();
